@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AppShowcase } from "../components/AppShowcase";
+import { trackInitiateCheckout, trackOfferView, useCheckoutHref } from "../lib/tracking";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -449,6 +450,12 @@ function Countdown() {
 
 function Offer({ faith, score, xp }: { faith: Faith; score: number; xp: number }) {
   const cat = faith === "catolico";
+  const mensalHref = useCheckoutHref("mensal");
+  const vitalicioHref = useCheckoutHref("vitalicio");
+
+  useEffect(() => {
+    trackOfferView(faith);
+  }, [faith]);
   const level =
     score === 3 ? "Discípulo Dedicado" : score === 2 ? "Peregrino em Crescimento" : "Semente da Fé";
 
@@ -670,9 +677,13 @@ function Offer({ faith, score, xp }: { faith: Faith; score: number; xp: number }
                 </p>
                 <p className="text-muted-foreground">por mês</p>
               </div>
-              <button className="mt-5 w-full rounded-2xl border-2 border-primary px-6 py-4 text-lg font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground">
+              <a
+                href={mensalHref}
+                onClick={() => trackInitiateCheckout("mensal")}
+                className="mt-5 block w-full rounded-2xl border-2 border-primary px-6 py-4 text-lg font-extrabold text-primary transition hover:bg-primary hover:text-primary-foreground"
+              >
                 Assinar mensal
-              </button>
+              </a>
             </div>
 
             {/* Plano vitalício */}
@@ -733,7 +744,13 @@ function Offer({ faith, score, xp }: { faith: Faith; score: number; xp: number }
                 </p>
                 <p className="text-muted-foreground">pagamento único • oferta por tempo limitado</p>
               </div>
-              <Primary pulse>GARANTIR ACESSO VITALÍCIO</Primary>
+              <a
+                href={vitalicioHref}
+                onClick={() => trackInitiateCheckout("vitalicio")}
+                className="mt-5 block w-full rounded-2xl bg-gold-gradient px-6 py-5 text-xl font-extrabold text-accent-foreground shadow-gold transition hover:scale-[1.02] animate-glow"
+              >
+                GARANTIR ACESSO VITALÍCIO
+              </a>
             </div>
           </div>
 
